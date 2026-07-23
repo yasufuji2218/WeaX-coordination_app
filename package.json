@@ -1,0 +1,17 @@
+{
+  "name": "weax-coordination-app",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node ./scripts/start-frontend.mjs start:web",
+    "start:web": "node ./scripts/start-frontend.mjs start:web",
+    "start:mobile": "node ./scripts/start-frontend.mjs start:mobile",
+    "setup": "node ./scripts/start-frontend.mjs setup",
+    "test:frontend": "node ./scripts/start-frontend.mjs test",
+    "lint:frontend": "node ./scripts/start-frontend.mjs lint"
+  },
+  "engines": {
+    "node": ">=20.19",
+    "npm": ">=10"
+  }
+}

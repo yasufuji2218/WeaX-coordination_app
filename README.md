@@ -45,14 +45,46 @@ Flask で構成しています。Gemini と OpenWeather の秘密鍵はバック
 │   ├── static/uploads/       # 実行時画像（Git 管理外）
 │   └── tests/
 ├── docs/                     # GitHub Pages 用の静的な紹介ページ
+├── scripts/                  # 初回セットアップを含む起動スクリプト
+├── start-web.cmd             # Windows のワンクリック起動
+├── package.json              # リポジトリ直下の起動入口
 ├── .github/workflows/ci.yml
 └── render.yaml
 ```
 
+## 最短で起動する
+
+### Windows
+
+リポジトリ直下の `start-web.cmd` をダブルクリックします。
+
+```text
+start-web.cmd
+```
+
+Node.js / npm がPCにない場合は、初回だけ公式の Node.js 22 LTS
+ポータブル版を `.tools/` へダウンロードし、公式SHA-256チェックサムを確認します。
+続けて依存関係と `frontend/.env` を自動準備し、ブラウザ版を起動します。
+管理者権限やシステム全体へのNode.jsインストールは不要です。
+
+2回目以降はダウンロードと依存関係のインストールを省略します。
+
+### Node.js が導入済みの環境
+
+リポジトリ直下で次の1コマンドを実行します。
+
+```bash
+npm start
+```
+
+初回は `frontend/node_modules` と `frontend/.env` を自動準備します。
+Web UI の確認だけならバックエンドやAPIキーがなくても起動できます。
+天気・衣類分析・チャットを実行する場合は、後述のバックエンドも起動します。
+
 ## 必要環境
 
-- Node.js 20.19 以上
-- npm
+- Windowsワンクリック起動: PowerShell 5.1以上
+- 手動起動: Node.js 20.19以上とnpm 10以上
 - Python 3.12
 - Expo Go または Android / iOS エミュレーター
 - Gemini API キー（衣類分析・チャットを使う場合）
@@ -111,30 +143,29 @@ curl http://127.0.0.1:5000/health
 
 ### 2. フロントエンド
 
-```bash
-cd frontend
-npm ci
-cp .env.example .env
-```
-
-`frontend/.env` の URL は、スマートフォンやエミュレーターからバックエンドへ
-到達できる値にします。
-
-```dotenv
-EXPO_PUBLIC_API_BASE_URL=http://192.168.1.10:5000
-```
-
-- 実機: PC と同じ LAN に接続し、PC の LAN アドレスを指定
-- Android Emulator: 環境に応じてホストへ到達できるアドレスを指定
-- iOS Simulator / Web: 実行環境から到達できるホスト名を指定
-
-起動:
+通常はリポジトリ直下で以下を実行するだけです。
 
 ```bash
 npm start
 ```
 
-ターミナルの QR コードを Expo Go で読み取るか、`a` / `i` / `w` を選択します。
+このコマンドは依存関係と `frontend/.env` がなければ自動作成し、
+オフラインモードの Expo Web を起動します。
+
+Expo Goで実機確認する場合は、`frontend/.env` のURLをPCのLANアドレスへ
+変更してから次のコマンドを使います。
+
+```dotenv
+EXPO_PUBLIC_API_BASE_URL=http://192.168.1.10:5000
+```
+
+```bash
+npm run start:mobile
+```
+
+- 実機: PC と同じ LAN に接続し、PC の LAN アドレスを指定
+- Android Emulator: 環境に応じてホストへ到達できるアドレスを指定
+- Web: 既定値 `http://127.0.0.1:5000` を利用
 
 ## API
 
