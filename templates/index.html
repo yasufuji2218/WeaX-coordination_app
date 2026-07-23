@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="画像からファッションアイテムを分析し、アイテム画像を生成するWebアプリ">
+    <title>Coordinate Insight</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header class="site-header">
+        <div class="brand">Coordinate Insight</div>
+        <span class="badge">Gemini API</span>
+    </header>
+
+    <main class="page-shell">
+        <section class="hero">
+            <p class="eyebrow">AI FASHION ANALYSIS</p>
+            <h1>写真からコーディネートを分解する</h1>
+            <p class="lead">
+                全身写真をアップロードすると、衣類・靴・アクセサリー・バッグの特徴を抽出し、
+                各アイテムの商品イメージを生成します。
+            </p>
+        </section>
+
+        {% if not api_configured %}
+        <div class="notice notice-error" role="alert">
+            GEMINI_API_KEYが設定されていないため、現在は分析を実行できません。
+        </div>
+        {% endif %}
+
+        <section class="workspace" aria-label="画像分析フォーム">
+            <div class="upload-panel">
+                <label class="drop-zone" for="imageUpload" id="dropZone">
+                    <input type="file" id="imageUpload" accept="image/jpeg,image/png,image/webp">
+                    <span class="drop-icon" aria-hidden="true">＋</span>
+                    <strong>画像を選択またはドロップ</strong>
+                    <span>JPEG / PNG / WebP、10MB以下</span>
+                </label>
+                <div class="preview-wrap" id="previewWrap" hidden>
+                    <img id="imagePreview" alt="選択画像のプレビュー">
+                    <button type="button" class="text-button" id="clearButton">画像を変更</button>
+                </div>
+
+                <label class="option-row">
+                    <input
+                        type="checkbox"
+                        id="generateImages"
+                        {% if image_generation_default %}checked{% endif %}
+                    >
+                    <span>
+                        <strong>アイテム画像も生成する</strong>
+                        <small>API利用料と処理時間が増加します。</small>
+                    </span>
+                </label>
+
+                <button
+                    type="button"
+                    class="primary-button"
+                    id="analyzeButton"
+                    {% if not api_configured %}disabled{% endif %}
+                >
+                    分析を開始
+                </button>
+            </div>
+
+            <div class="status-panel" aria-live="polite">
+                <div class="status-head">
+                    <h2>処理状況</h2>
+                    <span class="status-dot" id="statusDot"></span>
+                </div>
+                <p id="statusText">画像を選択してください。</p>
+                <div class="progress" id="progress" hidden><span></span></div>
+            </div>
+        </section>
+
+        <section class="result-section" id="resultSection" hidden>
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">ANALYSIS RESULT</p>
+                    <h2>抽出したアイテム</h2>
+                </div>
+                <button type="button" class="secondary-button" id="jsonToggle">JSONを表示</button>
+            </div>
+            <div class="item-grid" id="itemGrid"></div>
+            <pre class="json-output" id="jsonOutput" hidden></pre>
+        </section>
+
+        <section class="result-section" id="generatedSection" hidden>
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">GENERATED ASSETS</p>
+                    <h2>生成した商品イメージ</h2>
+                </div>
+            </div>
+            <div class="image-grid" id="generatedGrid"></div>
+            <div class="notice" id="generationErrors" hidden></div>
+        </section>
+    </main>
+
+    <footer>
+        アップロード画像は処理時にのみ使用し、アプリ側では保存しません。
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</body>
+</html>
