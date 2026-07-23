@@ -25,7 +25,11 @@ const weatherIcons: Record<string, string> = {
 
 export default function HomeScreen() {
   const router = useRouter();
-  const { weather, message: weatherMessage } = useCurrentWeather();
+  const {
+    weather,
+    message: weatherMessage,
+    loading: weatherLoading,
+  } = useCurrentWeather();
 
   const temperatureParam = weather
     ? { temperature: weather.temperature.toString() }
@@ -53,7 +57,7 @@ export default function HomeScreen() {
             </>
           ) : (
             <>
-              <ActivityIndicator color={colors.surface} />
+              {weatherLoading && <ActivityIndicator color={colors.surface} />}
               <Text style={styles.weatherCaption}>{weatherMessage}</Text>
             </>
           )}

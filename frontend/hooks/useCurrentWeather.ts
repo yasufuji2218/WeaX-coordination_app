@@ -6,6 +6,7 @@ import { getWeather, Weather } from '@/src/services/api';
 export function useCurrentWeather() {
   const [weather, setWeather] = useState<Weather | null>(null);
   const [message, setMessage] = useState('天気を取得しています…');
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let active = true;
@@ -28,6 +29,8 @@ export function useCurrentWeather() {
             error instanceof Error ? error.message : '天気を取得できません。',
           );
         }
+      } finally {
+        if (active) setLoading(false);
       }
     };
 
@@ -37,5 +40,5 @@ export function useCurrentWeather() {
     };
   }, []);
 
-  return { weather, message };
+  return { weather, message, loading };
 }

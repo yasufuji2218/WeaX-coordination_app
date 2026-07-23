@@ -15,6 +15,7 @@ frontend/node_modules/
 frontend/.expo/
 frontend/dist/
 frontend/web-build/
+frontend/expo-env.d.ts
 .pnpm-store/
 pnpm-lock.yaml
 npm-debug.log*
