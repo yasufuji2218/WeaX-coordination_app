@@ -1,136 +1,241 @@
-# Coordinate Insight
+# WeaX — Weather × Closet × DX
 
-写真に写っているコーディネートをGeminiで分析し、上半身・下半身・靴・アクセサリー・バッグの特徴を抽出するFlaskアプリです。任意で、抽出結果を基に各アイテムの商品イメージも生成します。
+WeaX は、現在地の天気と手持ちの服を組み合わせて、着用シーンに合う
+コーディネートを提案するポートフォリオ用デモです。
+
+フロントエンドは Expo Router / React Native / TypeScript、バックエンドは
+Flask で構成しています。Gemini と OpenWeather の秘密鍵はバックエンドだけが
+参照し、モバイルアプリには含めません。
+
+> このリポジトリはデモです。認証・課金・永続データベースは実装していません。
+> ユーザー画面の情報は明示したサンプルであり、実在の人物情報ではありません。
 
 ## 主な機能
 
-- JPEG / PNG / WebP画像のアップロード
-- Geminiによるファッションアイテムの構造化抽出
-- アイテムごとの説明表示
-- Nano Bananaによる商品イメージ生成
-- 画像生成を無効化した低コスト分析モード
-- 10MB制限、画像形式検証、APIキーの環境変数管理
+- 現在地の緯度・経度をバックエンドへ渡し、OpenWeather の現在天気を表示
+- カメラで撮影した服を Gemini で分類
+- 分析結果を実行時 CSV とアップロード領域へ登録
+- シーンと気温に合うトップス・ボトムスをクローゼットから提案
+- 衣類分析とコーディネート提案の両画面からスタイリング相談
+- API キーが未設定でもサーバーが起動し、該当機能だけが説明付きで停止
+
+## 画面の流れ
+
+1. 「デモをはじめる」からホームへ移動
+2. 位置情報を許可して現在の天気を表示
+3. カメラで服を撮影し、バックエンドで画像を検証・分析
+4. 分析結果を確認（分析完了時にクローゼットへ登録）
+5. トップスとボトムスを登録後、シーンを選んでコーディネートを提案
+6. 分析結果または提案画面からチャットで相談
 
 ## 構成
 
 ```text
 .
-├─ app.py                    # Flaskのルーティングと入力検証
-├─ fashion_service.py        # Gemini API処理
-├─ style_generator.py        # CLI版
-├─ templates/index.html      # 実動版画面
-├─ static/                   # 実動版CSS・JavaScript
-├─ docs/                     # GitHub Pages用の紹介デモ
-├─ tests/test_app.py         # Flaskエンドポイントのテスト
-├─ .github/workflows/test.yml # push / PR時の自動テスト
-├─ .env.example              # 環境変数の例
-├─ requirements.txt
-└─ render.yaml               # Renderデプロイ設定
+├── frontend/                 # Expo Router / React Native / TypeScript
+│   ├── app/                  # ファイルベースルーティング
+│   ├── components/
+│   ├── constants/
+│   ├── src/config/api.ts     # API ベース URL の唯一の定義
+│   └── src/services/api.ts
+├── backend/                  # Flask API（単一プロセス・単一ポート）
+│   ├── app.py
+│   ├── services/
+│   ├── data/                 # 実行時 CSV（Git 管理外）
+│   ├── static/uploads/       # 実行時画像（Git 管理外）
+│   └── tests/
+├── docs/                     # GitHub Pages 用の静的な紹介ページ
+├── .github/workflows/ci.yml
+└── render.yaml
 ```
 
-## 重要: APIキーについて
+## 必要環境
 
-APIキーをPythonやHTMLへ直接記述しないでください。過去にコードへ記載したキーは、リポジトリを公開していなくても無効化・再発行してください。
+- Node.js 20.19 以上
+- npm
+- Python 3.12
+- Expo Go または Android / iOS エミュレーター
+- Gemini API キー（衣類分析・チャットを使う場合）
+- OpenWeather API キー（天気を使う場合）
 
-1. Google AI Studioで旧キーを削除または無効化
-2. 新しいキーを作成
-3. `.env` またはデプロイ先の環境変数へ設定
+## セットアップ
 
-`.env` は `.gitignore` に含まれているためGitHubへ送信されません。
+### 1. バックエンド
 
-## ローカル実行
-
-### 1. 仮想環境を作成
-
-```powershell
-conda create -n coordinate-insight python=3.13 -y
-conda activate coordinate-insight
+```bash
+cd backend
+python -m venv .venv
 ```
 
-### 2. パッケージをインストール
+macOS / Linux:
 
-```powershell
-pip install -r requirements.txt
+```bash
+source .venv/bin/activate
 ```
 
-### 3. 環境変数ファイルを作成
+Windows PowerShell:
 
 ```powershell
-Copy-Item .env.example .env
+.\.venv\Scripts\Activate.ps1
 ```
 
-`.env` の `GEMINI_API_KEY` を新しいAPIキーへ置き換えます。
+依存関係と環境変数を準備します。
 
-### 4. 起動
+```bash
+python -m pip install -r requirements.txt
+cp .env.example .env
+```
 
-```powershell
+Windows PowerShell では `Copy-Item .env.example .env` を使用してください。
+
+`backend/.env`:
+
+```dotenv
+GEMINI_API_KEY=your_key
+GEMINI_MODEL=gemini-2.5-flash
+OPENWEATHER_API_KEY=your_key
+PORT=5000
+```
+
+起動:
+
+```bash
 python app.py
 ```
 
-ブラウザで `http://127.0.0.1:5000` を開きます。
+確認:
 
-## CLI実行
-
-```powershell
-python style_generator.py path\to\photo.jpg
+```bash
+curl http://127.0.0.1:5000/health
 ```
 
-分析のみ行う場合:
+### 2. フロントエンド
 
-```powershell
-python style_generator.py path\to\photo.jpg --analysis-only
+```bash
+cd frontend
+npm ci
+cp .env.example .env
 ```
 
-結果は既定で `outputs/` に保存されます。入力画像は削除しません。
+`frontend/.env` の URL は、スマートフォンやエミュレーターからバックエンドへ
+到達できる値にします。
 
-## テスト
-
-```powershell
-python -m unittest discover -s tests -v
+```dotenv
+EXPO_PUBLIC_API_BASE_URL=http://192.168.1.10:5000
 ```
 
-## GitHubへ公開
+- 実機: PC と同じ LAN に接続し、PC の LAN アドレスを指定
+- Android Emulator: 環境に応じてホストへ到達できるアドレスを指定
+- iOS Simulator / Web: 実行環境から到達できるホスト名を指定
 
-```powershell
-git init
-git add .
-git commit -m "Prepare fashion analysis app for public release"
-git branch -M main
-git remote add origin https://github.com/<ユーザー名>/<リポジトリ名>.git
-git push -u origin main
+起動:
+
+```bash
+npm start
 ```
 
-コミット前に、次のコマンドでAPIキーが残っていないか確認してください。
+ターミナルの QR コードを Expo Go で読み取るか、`a` / `i` / `w` を選択します。
 
-```powershell
-git grep -n "AIza"
+## API
+
+| Method | Path | 用途 |
+| --- | --- | --- |
+| GET | `/health` | サーバーと任意機能の設定状態 |
+| POST | `/api/analyze` | multipart 画像、または登録済み `filename` の分析結果 |
+| GET | `/api/images` | 登録済み衣類一覧 |
+| GET | `/api/images/<filename>` | 検証済み画像の取得 |
+| POST | `/api/coordinate/suggest` | `scene` と任意の `temperature` から上下を提案 |
+| GET | `/api/weather?lat=...&lon=...` | 現在地の天気 |
+| POST | `/api/chat` | 分析・提案コンテキストでスタイリング相談 |
+
+### 分析
+
+```bash
+curl -X POST http://127.0.0.1:5000/api/analyze \
+  -F "image=@shirt.jpg"
 ```
 
-何も表示されなければ、少なくとも一般的なGoogle APIキー形式は残っていません。
+### コーディネート提案
+
+```bash
+curl -X POST http://127.0.0.1:5000/api/coordinate/suggest \
+  -H "Content-Type: application/json" \
+  -d '{"scene":"カジュアル","temperature":22}'
+```
+
+## テストと静的チェック
+
+バックエンド:
+
+```bash
+cd backend
+pytest -q
+```
+
+テストでは Gemini / OpenWeather への実通信を行いません。
+
+フロントエンド:
+
+```bash
+cd frontend
+npm test
+npm run lint
+```
+
+`npm test` は TypeScript の型チェックを実行します。GitHub Actions では
+バックエンドとフロントエンドを別ジョブで検証します。
+
+## セキュリティとデータの扱い
+
+- API キーは `backend/.env` またはデプロイ先の秘密環境変数だけに設定
+- フロントエンドが参照する公開環境変数は API ベース URL のみ
+- JPEG / PNG / WebP だけを Pillow で実体検証
+- 画像は 8 MB を上限とし、空ファイルを拒否
+- 元ファイル名を保存せず、UUID ベースの名前に変換
+- 画像取得時は許可形式と安全なファイル名を再検証し、パストラバーサルを拒否
+- 内部例外の詳細を API レスポンスへ出さない
+- `backend/data/*.csv`、`backend/static/uploads/*`、`.env`、`_import/` は
+  Git 管理外
+
+CSV とローカルアップロードはデモ向けです。複数インスタンスでの運用、
+永続性、ユーザー分離が必要な場合は、オブジェクトストレージとデータベースへ
+置き換えてください。
+
+## Render
+
+ルートの `render.yaml` は `backend/` を Root Directory とし、
+次のコマンドで Flask を起動します。
+
+```text
+gunicorn app:app
+```
+
+Render の Environment に以下を登録してください。秘密値は
+`render.yaml` に書きません。
+
+- `GEMINI_API_KEY`
+- `OPENWEATHER_API_KEY`
+- 必要に応じて `GEMINI_MODEL`（既定値: `gemini-2.5-flash`）
+
+デプロイ後、フロントエンドの `EXPO_PUBLIC_API_BASE_URL` を Render の
+HTTPS URL に変更して Expo アプリを再ビルドします。
+
+> Render の一時ファイルシステムでは CSV と画像が再デプロイ等で失われます。
+> 現構成はポートフォリオデモ向けです。
 
 ## GitHub Pages
 
-GitHub PagesはPython / Flaskを実行できないため、`docs/` にはAPIを呼び出さない紹介用デモを用意しています。
+`docs/` はアプリ本体ではなく、構成と機能を説明する静的な紹介ページです。
+GitHub Pages の Source を `main` ブランチの `/docs` に設定すると公開できます。
 
-GitHubリポジトリの **Settings → Pages** で次を設定します。
+## 制約
 
-- Source: `Deploy from a branch`
-- Branch: `main`
-- Folder: `/docs`
+- 本物のログイン機能はありません
+- AI 分析には Gemini の利用枠・応答品質の影響があります
+- 天気取得には位置情報の許可と OpenWeather の設定が必要です
+- コーディネート提案には、条件に合うトップスとボトムスの登録が必要です
+- ローカル CSV / 画像は単一インスタンスのデモ用途です
 
-このページは作品紹介用です。実際のAI分析はローカル環境またはRender等のPython対応サービスで動かします。
+## ライセンス
 
-## Renderへ実動版を公開
-
-1. GitHubリポジトリをRenderへ接続
-2. BlueprintまたはWeb Serviceとして作成
-3. Environmentに `GEMINI_API_KEY` を登録
-4. デプロイ
-
-`render.yaml` にビルドコマンド、起動コマンド、ヘルスチェックを定義しています。
-
-## 技術上の注意
-
-- 画像生成は分析のみよりAPIコストと待ち時間が増えます。
-- 利用可能なモデルや料金は変更されるため、環境変数でモデル名を差し替えられるようにしています。
-- 公開サービスとして運用する場合は、認証、利用回数制限、監視、プライバシーポリシーを追加してください。
+公開前に、利用目的に合うライセンスをリポジトリへ追加してください。

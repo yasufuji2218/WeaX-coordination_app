@@ -1,23 +1,48 @@
-# APIキー・環境変数
+# Secrets and local environment files
 .env
 .env.*
 !.env.example
+frontend/.env
+frontend/.env.*
+!frontend/.env.example
+backend/.env
+backend/.env.*
+!backend/.env.example
+
+# JavaScript / Expo
+node_modules/
+frontend/node_modules/
+frontend/.expo/
+frontend/dist/
+frontend/web-build/
+.pnpm-store/
+pnpm-lock.yaml
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
 
 # Python
 __pycache__/
 *.py[cod]
 .pytest_cache/
-.mypy_cache/
+.coverage
+htmlcov/
 .venv/
 venv/
 env/
 
-# 実行時生成物
-uploads/
-outputs/
-*.log
+# Runtime data: keep directories, never commit user data
+backend/data/*
+!backend/data/.gitkeep
+backend/static/uploads/*
+!backend/static/uploads/.gitkeep
+*.csv
 
-# OS / Editor
+# Restoration input and archives
+_import/
+*.zip
+
+# Editors and operating systems
 .DS_Store
 Thumbs.db
 .vscode/

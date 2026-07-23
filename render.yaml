@@ -1,20 +1,18 @@
 services:
   - type: web
-    name: coordinate-insight
+    name: weax-api
     runtime: python
     plan: free
-    autoDeployTrigger: checksPass
+    rootDir: backend
     buildCommand: pip install -r requirements.txt
     startCommand: gunicorn app:app
     healthCheckPath: /health
     envVars:
       - key: PYTHON_VERSION
-        value: 3.13.5
+        value: 3.12.4
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash
       - key: GEMINI_API_KEY
         sync: false
-      - key: GEMINI_VISION_MODEL
-        value: gemini-2.5-flash
-      - key: GEMINI_IMAGE_MODEL
-        value: gemini-3.1-flash-image
-      - key: GENERATE_ITEM_IMAGES
-        value: true
+      - key: OPENWEATHER_API_KEY
+        sync: false
