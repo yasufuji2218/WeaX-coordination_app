@@ -1,136 +1,155 @@
-# Coordinate Insight
+# WeaX — 天気と手持ち服から考えるコーディネート提案
 
-写真に写っているコーディネートをGeminiで分析し、上半身・下半身・靴・アクセサリー・バッグの特徴を抽出するFlaskアプリです。任意で、抽出結果を基に各アイテムの商品イメージも生成します。
+WeaX は、その日の天気・着用シーン・手持ちの服を組み合わせて、服選びを支援することを目指したアプリケーション試作です。
+
+このリポジトリは、採用担当者やエンジニアの方に企画意図、画面設計、技術構成を見ていただくためのポートフォリオとして整理しています。公開版は HTML・CSS・JavaScript だけで構成した静的デモです。実際のAI分析や天気取得は行いません。
+
+> **公開範囲について**
+>
+> GitHub Pages で閲覧できるのは固定サンプルデータを使った静的デモです。Gemini API や OpenWeatherMap API への実通信はありません。`prototype/` は設計意図を確認するための参考コードであり、今回の整理後に依存関係の導入や実機起動は確認していません。
+
+## 開発背景
+
+毎朝の服選びでは、気温だけでなく、天気、外出目的、手持ちの服、その服がどの程度の気温に向くかを同時に考える必要があります。一方、クローゼットの中身は本人しか把握しておらず、一般的な天気アプリだけでは「自分が持っている服」まで踏み込んだ提案ができません。
+
+WeaX は、衣類の撮影・特徴整理・クローゼット登録・コーディネート提案をひと続きの体験にすることで、この判断負荷を減らせないか検討した試作です。
+
+## 解決したい課題
+
+- 天気予報を見たあと、具体的に何を着るかを改めて考える必要がある
+- 手持ちの服が増えると、組み合わせや着用機会を把握しにくい
+- 気温、天候、シーンに合う服を横断的に探しにくい
+- 衣類登録の入力項目が多いと、クローゼット管理が続きにくい
 
 ## 主な機能
 
-- JPEG / PNG / WebP画像のアップロード
-- Geminiによるファッションアイテムの構造化抽出
-- アイテムごとの説明表示
-- Nano Bananaによる商品イメージ生成
-- 画像生成を無効化した低コスト分析モード
-- 10MB制限、画像形式検証、APIキーの環境変数管理
+| 機能 | 試作で想定した体験 | 公開デモでの表現 |
+| --- | --- | --- |
+| 天気表示 | 現在地から気温と天候を取得 | 固定のサンプル天気 |
+| 衣類撮影 | カメラで服を撮影して登録 | 3ステップの画面イメージ |
+| 衣類分析 | 種類、色、適温、シーンをAIで整理 | 固定の分析結果 |
+| クローゼット | 登録済みの服を一覧化 | サンプルカードの絞り込み |
+| コーデ提案 | 天気とシーンに合う上下を選択 | 固定の提案例 |
+| スタイリング相談 | 分析・提案結果をもとに質問 | 会話例のみ |
 
-## 構成
+## システム構成
+
+本来の試作は Expo / React Native のモバイルフロントエンドと Flask API の分離構成です。APIキーはバックエンドの環境変数から参照する設計とし、Expo 側には保持しません。
+
+```text
+Expo / React Native
+  ├─ Camera / Location
+  ├─ Expo Router
+  └─ EXPO_PUBLIC_API_BASE_URL
+             │
+             │ JSON / multipart
+             ▼
+Flask API
+  ├─ 画像検証・衣類情報の整理
+  ├─ Gemini 連携想定（公開版では未接続）
+  ├─ OpenWeatherMap 連携想定（公開版では未接続）
+  └─ CSV / アップロード領域（試作段階）
+```
+
+GitHub Pages の `docs/` は上記システムから独立しています。ブラウザ内の固定サンプルだけで表示され、外部APIを呼びません。
+
+## 使用技術
+
+- 公開ポートフォリオ: HTML5、CSS3、Vanilla JavaScript
+- フロントエンド試作: Expo、React Native、Expo Router、TypeScript
+- バックエンド試作: Python、Flask、Pillow
+- 外部サービス連携の想定: Gemini API、OpenWeatherMap API
+- データ保存の試作: CSV、ローカル画像領域
+
+## ディレクトリ構成
 
 ```text
 .
-├─ app.py                    # Flaskのルーティングと入力検証
-├─ fashion_service.py        # Gemini API処理
-├─ style_generator.py        # CLI版
-├─ templates/index.html      # 実動版画面
-├─ static/                   # 実動版CSS・JavaScript
-├─ docs/                     # GitHub Pages用の紹介デモ
-├─ tests/test_app.py         # Flaskエンドポイントのテスト
-├─ .github/workflows/test.yml # push / PR時の自動テスト
-├─ .env.example              # 環境変数の例
-├─ requirements.txt
-└─ render.yaml               # Renderデプロイ設定
+├─ docs/                       # GitHub Pages 用の静的ポートフォリオ
+│  ├─ index.html
+│  ├─ styles.css
+│  └─ app.js
+├─ prototype/
+│  ├─ frontend/                # Expo / React Native の参考コード
+│  ├─ backend/                 # Flask の参考コード
+│  └─ README.md                # 参考コードの扱いと構成
+├─ _import/                    # 原本ZIP・調査用（Git管理外）
+├─ .gitignore
+└─ README.md
 ```
 
-## 重要: APIキーについて
+## 静的デモの確認方法
 
-APIキーをPythonやHTMLへ直接記述しないでください。過去にコードへ記載したキーは、リポジトリを公開していなくても無効化・再発行してください。
+### GitHub Pages
 
-1. Google AI Studioで旧キーを削除または無効化
-2. 新しいキーを作成
-3. `.env` またはデプロイ先の環境変数へ設定
+リポジトリの Settings → Pages で、対象ブランチの `/docs` を公開元に設定すると閲覧できます。公開URLはリポジトリの Pages 設定に表示されます。
 
-`.env` は `.gitignore` に含まれているためGitHubへ送信されません。
+### ローカル
 
-## ローカル実行
+依存関係の導入は不要です。`docs/index.html` をブラウザで直接開いてください。
 
-### 1. 仮想環境を作成
-
-```powershell
-conda create -n coordinate-insight python=3.13 -y
-conda activate coordinate-insight
+```text
+docs/index.html
 ```
 
-### 2. パッケージをインストール
+CSS と JavaScript は `./styles.css`、`./app.js` の相対パスで参照しています。サーバー、位置情報、カメラ、APIキーは不要です。
 
-```powershell
-pip install -r requirements.txt
+## プロトタイプコード
+
+本来の Expo / React Native と Flask の構成意図は `prototype/frontend/` と `prototype/backend/` に残しています。原本ZIPに含まれていた依存ディレクトリ、キャッシュ、実行時データ、重複ファイル、固定IP、直接記載されたAPIキーは取り込んでいません。
+
+参考コード内では次の環境変数名だけを使用します。
+
+```dotenv
+EXPO_PUBLIC_API_BASE_URL=
+GEMINI_API_KEY=
+OPENWEATHER_API_KEY=
 ```
 
-### 3. 環境変数ファイルを作成
+実際の値を含む `.env` は Git 管理対象外です。公開版ではこれらの環境変数も外部サービスも使用しません。
 
-```powershell
-Copy-Item .env.example .env
-```
+## セキュリティと公開方針
 
-`.env` の `GEMINI_API_KEY` を新しいAPIキーへ置き換えます。
+- APIキーの実値は追跡対象に含めない
+- Expo 側に秘密情報を置かない
+- 固定の個人用IPアドレスや絶対パスを残さない
+- `_import/`、ZIP、依存ディレクトリ、仮想環境、実行時CSV、アップロード画像を追跡しない
+- 静的デモから外部APIへ通信しない
+- 画面内の人物名、衣類、天気、分析結果はすべて架空のサンプルとする
 
-### 4. 起動
+## 現在の制限事項
 
-```powershell
-python app.py
-```
+- 認証機能は未実装です
+- ユーザーごとのデータ分離は未実装です
+- データ保存はローカルCSVと画像領域を想定した試作段階です
+- 公開デモではカメラ、位置情報、AI分析、天気取得を実行しません
+- 公開デモの提案結果は固定であり、入力内容に応じた推論は行いません
+- アクセシビリティ、端末差、通信失敗時の体験は追加検証が必要です
+- プロトタイプコードは、本ポートフォリオ整理後の依存関係導入・Expo実機起動・API結合を確認していません
 
-ブラウザで `http://127.0.0.1:5000` を開きます。
+## 今後の改善案
 
-## CLI実行
+1. 認証とユーザー単位のデータ分離
+2. オブジェクトストレージとデータベースへの移行
+3. 衣類の編集、削除、重複判定
+4. 週間予報や予定表を含めた提案
+5. AI出力の評価指標、再試行、監査ログの設計
+6. 同意、保存期間、削除手続きなど画像データの運用設計
+7. Expo 実機、Web、Flask API を含む結合テスト
 
-```powershell
-python style_generator.py path\to\photo.jpg
-```
+## 今回実施していない確認
 
-分析のみ行う場合:
+今回の目的は安全なポートフォリオ公開のため、次は実施していません。
 
-```powershell
-python style_generator.py path\to\photo.jpg --analysis-only
-```
+- `npm install` / `npm ci`
+- `pip install`
+- Expo の起動、実機・エミュレーター確認
+- Flask サーバーの起動
+- Gemini API への実通信
+- OpenWeatherMap API への実通信
+- フロントエンドとバックエンドの結合確認
+- `docs/index.html` のブラウザでの目視確認（検証環境のローカルファイルURL制限のため）
 
-結果は既定で `outputs/` に保存されます。入力画像は削除しません。
+## Repository
 
-## テスト
-
-```powershell
-python -m unittest discover -s tests -v
-```
-
-## GitHubへ公開
-
-```powershell
-git init
-git add .
-git commit -m "Prepare fashion analysis app for public release"
-git branch -M main
-git remote add origin https://github.com/<ユーザー名>/<リポジトリ名>.git
-git push -u origin main
-```
-
-コミット前に、次のコマンドでAPIキーが残っていないか確認してください。
-
-```powershell
-git grep -n "AIza"
-```
-
-何も表示されなければ、少なくとも一般的なGoogle APIキー形式は残っていません。
-
-## GitHub Pages
-
-GitHub PagesはPython / Flaskを実行できないため、`docs/` にはAPIを呼び出さない紹介用デモを用意しています。
-
-GitHubリポジトリの **Settings → Pages** で次を設定します。
-
-- Source: `Deploy from a branch`
-- Branch: `main`
-- Folder: `/docs`
-
-このページは作品紹介用です。実際のAI分析はローカル環境またはRender等のPython対応サービスで動かします。
-
-## Renderへ実動版を公開
-
-1. GitHubリポジトリをRenderへ接続
-2. BlueprintまたはWeb Serviceとして作成
-3. Environmentに `GEMINI_API_KEY` を登録
-4. デプロイ
-
-`render.yaml` にビルドコマンド、起動コマンド、ヘルスチェックを定義しています。
-
-## 技術上の注意
-
-- 画像生成は分析のみよりAPIコストと待ち時間が増えます。
-- 利用可能なモデルや料金は変更されるため、環境変数でモデル名を差し替えられるようにしています。
-- 公開サービスとして運用する場合は、認証、利用回数制限、監視、プライバシーポリシーを追加してください。
+[yasufuji2218/WeaX-coordination_app](https://github.com/yasufuji2218/WeaX-coordination_app)

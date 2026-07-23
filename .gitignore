@@ -1,24 +1,39 @@
-# APIキー・環境変数
+# Restoration source and archives
+_import/
+*.zip
+
+# JavaScript / Expo
+node_modules/
+.expo/
+dist/
+web-build/
+
+# Secrets and local environment
 .env
 .env.*
 !.env.example
 
-# Python
+# Python environments and caches
+venv/
+.venv/
 __pycache__/
+**/__pycache__/
 *.py[cod]
 .pytest_cache/
-.mypy_cache/
-.venv/
-venv/
-env/
 
-# 実行時生成物
-uploads/
-outputs/
+# Runtime data
+static/uploads/*
+**/static/uploads/*
+data/*.csv
+**/data/*.csv
+result.csv
 *.log
 
-# OS / Editor
-.DS_Store
-Thumbs.db
+# Repository-local tools
+.tools/
+
+# Editors and operating systems
 .vscode/
 .idea/
+.DS_Store
+Thumbs.db

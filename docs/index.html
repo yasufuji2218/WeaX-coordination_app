@@ -1,106 +1,443 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ja">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Coordinate InsightのGitHub Pages向け紹介デモ">
-    <title>Coordinate Insight | Demo</title>
-    <link rel="stylesheet" href="styles.css">
-</head>
-<body>
-    <header>
-        <a class="brand" href="#top">Coordinate Insight</a>
-        <span class="demo-badge">STATIC DEMO</span>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="天気と手持ち服からコーディネートを考える WeaX の静的ポートフォリオ"
+    />
+    <meta name="theme-color" content="#17243d" />
+    <title>WeaX | Weather × Closet</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="./app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">本文へ移動</a>
+
+    <header class="site-header" id="top">
+      <nav class="nav shell" aria-label="メインナビゲーション">
+        <a class="brand" href="#top" aria-label="WeaX トップ">
+          <span class="brand-mark" aria-hidden="true">W</span>
+          <span>WeaX</span>
+        </a>
+        <div class="nav-links">
+          <a href="#concept">概要</a>
+          <a href="#experience">画面</a>
+          <a href="#architecture">構成</a>
+          <a class="nav-repository" href="https://github.com/yasufuji2218/WeaX-coordination_app">GitHub</a>
+        </div>
+      </nav>
     </header>
 
-    <main id="top">
-        <section class="hero">
-            <div>
-                <p class="eyebrow">AI-POWERED FASHION ANALYSIS</p>
-                <h1>写真を、コーディネートのデータへ。</h1>
-                <p class="lead">
-                    画像内の服装を上半身、下半身、靴、アクセサリー、バッグに分解し、
-                    色・素材・形状・スタイルを構造化して表示するWebアプリです。
-                </p>
-                <div class="actions">
-                    <a class="primary" href="#demo">デモを見る</a>
-                    <a class="secondary" href="#architecture">構成を見る</a>
-                </div>
+    <main id="main">
+      <section class="hero">
+        <div class="hero-glow hero-glow-one" aria-hidden="true"></div>
+        <div class="hero-glow hero-glow-two" aria-hidden="true"></div>
+        <div class="shell hero-layout">
+          <div class="hero-copy">
+            <p class="kicker">WEATHER × CLOSET × DECISION SUPPORT</p>
+            <h1>
+              今日の空気から、<br />
+              <span>今日の一着へ。</span>
+            </h1>
+            <p class="hero-lead">
+              天気、着用シーン、手持ちの服。散らばった判断材料をひとつにつなぎ、
+              毎朝の「何を着よう」を軽くするコーディネート提案の試作です。
+            </p>
+            <div class="hero-actions">
+              <a class="button button-primary" href="#experience">画面イメージを見る</a>
+              <a class="button button-ghost" href="#architecture">設計を見る</a>
             </div>
-            <div class="hero-visual" aria-label="ファッション分析の概念図">
-                <span class="scan-line"></span>
-                <div class="silhouette">
-                    <div class="head"></div>
-                    <div class="body-shape"></div>
-                    <div class="legs"></div>
-                </div>
-                <span class="tag tag-one">TOP</span>
-                <span class="tag tag-two">BOTTOM</span>
-                <span class="tag tag-three">SHOES</span>
-            </div>
-        </section>
+            <dl class="hero-facts" aria-label="プロジェクト概要">
+              <div>
+                <dt>ROLE</dt>
+                <dd>企画・UI・実装</dd>
+              </div>
+              <div>
+                <dt>FORMAT</dt>
+                <dd>Portfolio prototype</dd>
+              </div>
+              <div>
+                <dt>STACK</dt>
+                <dd>Expo + Flask</dd>
+              </div>
+            </dl>
+          </div>
 
-        <section class="demo" id="demo">
-            <div class="section-copy">
-                <p class="eyebrow">INTERACTIVE PREVIEW</p>
-                <h2>画面操作デモ</h2>
-                <p>
-                    画像はブラウザ内でプレビューされるだけで、外部へ送信されません。
-                    「サンプル分析を表示」を押すと、実動版の結果画面を再現します。
-                </p>
+          <div class="hero-visual" aria-label="WeaX ホーム画面のサンプル">
+            <div class="weather-card floating-card">
+              <div>
+                <span class="micro-label">TOKYO / SAMPLE</span>
+                <strong>22°</strong>
+              </div>
+              <span class="weather-symbol" aria-hidden="true">☁</span>
+            </div>
+            <div class="phone phone-hero">
+              <div class="phone-speaker" aria-hidden="true"></div>
+              <div class="phone-screen home-screen">
+                <div class="mobile-top">
+                  <span class="mobile-brand">WeaX</span>
+                  <span class="avatar" aria-hidden="true">S</span>
+                </div>
+                <p class="mobile-greeting">おはようございます</p>
+                <h2>今日は、何を着る？</h2>
+                <div class="mobile-weather">
+                  <div>
+                    <span>現在の天気 · サンプル</span>
+                    <strong>22°C</strong>
+                    <small>くもり / 体感は穏やか</small>
+                  </div>
+                  <span class="mobile-weather-icon" aria-hidden="true">☁</span>
+                </div>
+                <div class="mobile-section-title">
+                  <strong>おすすめのアクション</strong>
+                  <span>2 ITEMS</span>
+                </div>
+                <div class="action-card action-pink">
+                  <span class="action-icon" aria-hidden="true">＋</span>
+                  <div>
+                    <strong>服を登録する</strong>
+                    <small>撮影して特徴を整理</small>
+                  </div>
+                  <span aria-hidden="true">→</span>
+                </div>
+                <div class="action-card">
+                  <span class="action-icon action-icon-dark" aria-hidden="true">◇</span>
+                  <div>
+                    <strong>コーデを考える</strong>
+                    <small>シーンと天気から提案</small>
+                  </div>
+                  <span aria-hidden="true">→</span>
+                </div>
+                <div class="mobile-nav" aria-hidden="true">
+                  <span class="active">HOME</span><span>CLOSET</span><span>STYLE</span>
+                </div>
+              </div>
+            </div>
+            <div class="closet-note floating-card">
+              <span class="note-dot" aria-hidden="true"></span>
+              <div><strong>12 items</strong><small>sample closet</small></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="demo-notice" aria-label="静的デモに関する重要事項">
+        <div class="shell notice-inner">
+          <span class="notice-icon" aria-hidden="true">i</span>
+          <p>
+            <strong>このページはポートフォリオ用の静的デモです。</strong>
+            Gemini APIや天気APIへの実通信は行いません。表示内容はすべて架空のサンプルです。
+          </p>
+        </div>
+      </aside>
+
+      <section class="section shell" id="concept">
+        <div class="section-heading split-heading">
+          <div>
+            <p class="kicker dark">01 / CONCEPT</p>
+            <h2>服選びに必要な情報を、<br />ひとつの体験へ。</h2>
+          </div>
+          <p>
+            天気アプリで気温を確認し、予定を思い出し、クローゼットを眺める。
+            WeaXは、この分断された判断を「登録する」「選ぶ」「相談する」の流れにまとめます。
+          </p>
+        </div>
+
+        <div class="problem-grid">
+          <article class="problem-card">
+            <span class="card-index">01</span>
+            <div class="problem-icon" aria-hidden="true">☁</div>
+            <h3>天気から服へ<br />変換しづらい</h3>
+            <p>気温が分かっても、自分の服のどれが合うかは別に考える必要があります。</p>
+          </article>
+          <article class="problem-card featured">
+            <span class="card-index">02</span>
+            <div class="problem-icon" aria-hidden="true">▦</div>
+            <h3>手持ち服を<br />思い出せない</h3>
+            <p>衣類が増えるほど、組み合わせや着用機会の把握が難しくなります。</p>
+          </article>
+          <article class="problem-card">
+            <span class="card-index">03</span>
+            <div class="problem-icon" aria-hidden="true">✦</div>
+            <h3>登録作業が<br />続きにくい</h3>
+            <p>入力項目が多い管理アプリは、最初の登録自体が負担になりがちです。</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section experience-section" id="experience">
+        <div class="shell">
+          <div class="section-heading">
+            <p class="kicker">02 / PRODUCT EXPERIENCE</p>
+            <h2>試作した体験を、画面でたどる。</h2>
+            <p class="section-intro">
+              ボタンで画面を切り替えられます。表示される衣類・天気・分析結果は固定サンプルです。
+            </p>
+          </div>
+
+          <div class="experience-layout">
+            <div class="screen-tabs" role="tablist" aria-label="画面サンプルの切り替え">
+              <button class="screen-tab active" type="button" role="tab" aria-selected="true" aria-controls="screen-home" data-screen="home">
+                <span>01</span><span><strong>ホーム</strong><small>天気と導線</small></span>
+              </button>
+              <button class="screen-tab" type="button" role="tab" aria-selected="false" aria-controls="screen-capture" data-screen="capture">
+                <span>02</span><span><strong>撮影・登録</strong><small>3ステップ</small></span>
+              </button>
+              <button class="screen-tab" type="button" role="tab" aria-selected="false" aria-controls="screen-analysis" data-screen="analysis">
+                <span>03</span><span><strong>AI分析</strong><small>サンプル結果</small></span>
+              </button>
+              <button class="screen-tab" type="button" role="tab" aria-selected="false" aria-controls="screen-closet" data-screen="closet">
+                <span>04</span><span><strong>クローゼット</strong><small>登録一覧</small></span>
+              </button>
+              <button class="screen-tab" type="button" role="tab" aria-selected="false" aria-controls="screen-coordinate" data-screen="coordinate">
+                <span>05</span><span><strong>コーデ提案</strong><small>固定サンプル</small></span>
+              </button>
             </div>
 
-            <div class="app-shell">
-                <div class="upload-card">
-                    <label class="drop-zone" for="demoFile" id="dropZone">
-                        <input id="demoFile" type="file" accept="image/*">
-                        <span class="plus">＋</span>
-                        <strong>画像を選択</strong>
-                        <small>端末内だけでプレビューします</small>
-                    </label>
-                    <div class="preview" id="preview" hidden>
-                        <img id="previewImage" alt="選択した画像">
+            <div class="screen-stage">
+              <div class="stage-caption">
+                <span>SAMPLE UI</span>
+                <span>NO EXTERNAL REQUESTS</span>
+              </div>
+
+              <article class="demo-screen active" id="screen-home" role="tabpanel" data-panel="home">
+                <div class="phone phone-demo">
+                  <div class="phone-speaker" aria-hidden="true"></div>
+                  <div class="phone-screen home-screen compact">
+                    <div class="mobile-top"><span class="mobile-brand">WeaX</span><span class="avatar">S</span></div>
+                    <p class="mobile-greeting">おはようございます</p>
+                    <h2>今日は、何を着る？</h2>
+                    <div class="mobile-weather">
+                      <div><span>現在の天気 · サンプル</span><strong>22°C</strong><small>くもり / 東京</small></div>
+                      <span class="mobile-weather-icon">☁</span>
                     </div>
-                    <button id="demoButton" type="button">サンプル分析を表示</button>
-                    <p class="demo-note">このページではGemini APIを呼び出しません。</p>
+                    <div class="action-card action-pink"><span class="action-icon">＋</span><div><strong>服を登録する</strong><small>撮影して特徴を整理</small></div><span>→</span></div>
+                    <div class="action-card"><span class="action-icon action-icon-dark">◇</span><div><strong>コーデを考える</strong><small>シーンと天気から提案</small></div><span>→</span></div>
+                  </div>
                 </div>
-
-                <div class="result-card">
-                    <div class="result-head">
-                        <strong>Analysis Result</strong>
-                        <span id="status">READY</span>
-                    </div>
-                    <div class="result-grid" id="resultGrid">
-                        <p class="empty-state">分析結果がここに表示されます。</p>
-                    </div>
+                <div class="screen-description">
+                  <span class="description-number">01</span>
+                  <p class="kicker">HOME</p>
+                  <h3>その日の判断を、<br />2つの行動に絞る。</h3>
+                  <p>サンプル天気を起点に、「服を登録」「コーデを考える」へ迷わず進めるホーム画面です。</p>
+                  <ul class="check-list">
+                    <li>今日の気温と天候をまとめて表示</li>
+                    <li>主要アクションをカードで強調</li>
+                    <li>公開デモは位置情報を取得しない</li>
+                  </ul>
                 </div>
-            </div>
-        </section>
+              </article>
 
-        <section class="features">
-            <article><span>01</span><h3>画像理解</h3><p>マルチモーダルモデルで服装の特徴を読み取ります。</p></article>
-            <article><span>02</span><h3>構造化出力</h3><p>5カテゴリへ分け、JSONとして扱える形式で返します。</p></article>
-            <article><span>03</span><h3>画像生成</h3><p>抽出した特徴から商品写真風のアイテム画像を生成します。</p></article>
-        </section>
+              <article class="demo-screen" id="screen-capture" role="tabpanel" data-panel="capture" hidden>
+                <div class="capture-flow">
+                  <div class="capture-step">
+                    <span class="step-number">1</span>
+                    <div class="capture-visual frame">
+                      <div class="shirt-shape shirt-outline" aria-hidden="true"></div>
+                      <span class="focus-corner top-left"></span><span class="focus-corner top-right"></span>
+                      <span class="focus-corner bottom-left"></span><span class="focus-corner bottom-right"></span>
+                    </div>
+                    <strong>枠に合わせる</strong>
+                    <small>背景と服を見分けやすく</small>
+                  </div>
+                  <div class="capture-arrow" aria-hidden="true">→</div>
+                  <div class="capture-step">
+                    <span class="step-number">2</span>
+                    <div class="capture-visual shutter">
+                      <div class="shirt-shape shirt-solid pink-shirt" aria-hidden="true"></div>
+                      <span class="shutter-button"></span>
+                    </div>
+                    <strong>撮影する</strong>
+                    <small>写真を確認して選択</small>
+                  </div>
+                  <div class="capture-arrow" aria-hidden="true">→</div>
+                  <div class="capture-step">
+                    <span class="step-number">3</span>
+                    <div class="capture-visual processing">
+                      <div class="shirt-shape shirt-solid navy-shirt" aria-hidden="true"></div>
+                      <span class="scan-line"></span>
+                      <span class="processing-pill">SAMPLE</span>
+                    </div>
+                    <strong>特徴を整理</strong>
+                    <small>公開デモでは処理しません</small>
+                  </div>
+                </div>
+                <div class="flow-description">
+                  <p class="kicker">CAPTURE FLOW</p>
+                  <h3>登録の負担を、撮影中心の流れで減らす。</h3>
+                  <p>実アプリで想定した撮影から分析までの導線を、静的な3ステップで表現しています。</p>
+                </div>
+              </article>
 
-        <section class="architecture" id="architecture">
-            <div class="section-copy">
-                <p class="eyebrow">ARCHITECTURE</p>
-                <h2>実動版の処理フロー</h2>
+              <article class="demo-screen" id="screen-analysis" role="tabpanel" data-panel="analysis" hidden>
+                <div class="analysis-card">
+                  <div class="analysis-photo">
+                    <span class="sample-badge">SAMPLE</span>
+                    <div class="shirt-shape shirt-solid coral-shirt" aria-hidden="true"></div>
+                  </div>
+                  <div class="analysis-content">
+                    <div class="analysis-heading">
+                      <div><span class="micro-label">ANALYSIS RESULT</span><h3>コットンシャツ</h3></div>
+                      <span class="confidence">92<small>%</small></span>
+                    </div>
+                    <div class="analysis-tags"><span>シャツ</span><span>コーラル</span><span>カジュアル</span></div>
+                    <dl class="analysis-details">
+                      <div><dt>おすすめ気温</dt><dd>18–24°C</dd></div>
+                      <div><dt>向いている天気</dt><dd>晴れ・くもり</dd></div>
+                      <div><dt>着用シーン</dt><dd>休日 / カフェ</dd></div>
+                      <div><dt>素材メモ</dt><dd>軽いコットン</dd></div>
+                    </dl>
+                    <p class="sample-copy">分析内容は説明用の固定データです。画像送信やAI推論は行っていません。</p>
+                  </div>
+                </div>
+              </article>
+
+              <article class="demo-screen" id="screen-closet" role="tabpanel" data-panel="closet" hidden>
+                <div class="closet-demo">
+                  <div class="closet-header">
+                    <div><p class="kicker dark">MY CLOSET / SAMPLE</p><h3>12 items</h3></div>
+                    <div class="closet-filters" aria-label="クローゼット表示フィルター">
+                      <button class="closet-filter active" type="button" data-filter="all">ALL</button>
+                      <button class="closet-filter" type="button" data-filter="tops">TOPS</button>
+                      <button class="closet-filter" type="button" data-filter="bottoms">BOTTOMS</button>
+                    </div>
+                  </div>
+                  <div class="closet-grid">
+                    <article class="clothing-card" data-category="tops">
+                      <div class="clothing-image cream"><div class="shirt-shape shirt-solid cream-shirt"></div></div>
+                      <span>TOPS</span><strong>アイボリーニット</strong><small>15–21°C</small>
+                    </article>
+                    <article class="clothing-card" data-category="tops">
+                      <div class="clothing-image coral"><div class="shirt-shape shirt-solid coral-shirt"></div></div>
+                      <span>TOPS</span><strong>コーラルシャツ</strong><small>18–24°C</small>
+                    </article>
+                    <article class="clothing-card" data-category="bottoms">
+                      <div class="clothing-image blue"><div class="pants-shape"></div></div>
+                      <span>BOTTOMS</span><strong>ネイビーパンツ</strong><small>14–25°C</small>
+                    </article>
+                    <article class="clothing-card" data-category="bottoms">
+                      <div class="clothing-image gray"><div class="skirt-shape"></div></div>
+                      <span>BOTTOMS</span><strong>グレースカート</strong><small>17–26°C</small>
+                    </article>
+                  </div>
+                </div>
+              </article>
+
+              <article class="demo-screen" id="screen-coordinate" role="tabpanel" data-panel="coordinate" hidden>
+                <div class="coordinate-demo">
+                  <div class="coordinate-summary">
+                    <p class="kicker">STYLE SUGGESTION / SAMPLE</p>
+                    <h3>休日のカフェへ</h3>
+                    <p>22°C · くもり</p>
+                    <div class="reason-box"><span aria-hidden="true">✦</span><p>軽いシャツと落ち着いたパンツで、気温差にも対応しやすい組み合わせです。</p></div>
+                  </div>
+                  <div class="outfit-board">
+                    <div class="outfit-piece">
+                      <span>TOP</span>
+                      <div class="shirt-shape shirt-solid coral-shirt"></div>
+                      <strong>コーラルシャツ</strong>
+                    </div>
+                    <span class="outfit-plus">＋</span>
+                    <div class="outfit-piece">
+                      <span>BOTTOM</span>
+                      <div class="pants-shape"></div>
+                      <strong>ネイビーパンツ</strong>
+                    </div>
+                  </div>
+                </div>
+              </article>
             </div>
-            <div class="flow">
-                <div><b>1</b><strong>Browser</strong><span>画像アップロード</span></div>
-                <i>→</i>
-                <div><b>2</b><strong>Flask</strong><span>形式・サイズ検証</span></div>
-                <i>→</i>
-                <div><b>3</b><strong>Gemini</strong><span>分析・画像生成</span></div>
-                <i>→</i>
-                <div><b>4</b><strong>UI</strong><span>結果をカード表示</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section shell" id="architecture">
+        <div class="section-heading split-heading">
+          <div><p class="kicker dark">03 / ARCHITECTURE</p><h2>秘密情報を端末に置かない、<br />役割を分けた構成。</h2></div>
+          <p>試作コードは、画面と端末機能を担うExpoと、外部サービス・画像・データを扱うFlaskに分離しています。</p>
+        </div>
+
+        <div class="architecture-diagram" role="img" aria-label="Expo、Flask、外部サービスの構成図">
+          <div class="architecture-column">
+            <span class="architecture-label">CLIENT</span>
+            <div class="architecture-node node-primary">
+              <span class="node-icon">E</span>
+              <div><strong>Expo / React Native</strong><small>UI · Camera · Location</small></div>
             </div>
-        </section>
+            <p>公開デモでは使用しません</p>
+          </div>
+          <div class="architecture-link">
+            <span>JSON / IMAGE</span>
+            <div class="link-line" aria-hidden="true"></div>
+            <small>EXPO_PUBLIC_API_BASE_URL</small>
+          </div>
+          <div class="architecture-column">
+            <span class="architecture-label">APPLICATION</span>
+            <div class="architecture-node node-accent">
+              <span class="node-icon">F</span>
+              <div><strong>Flask API</strong><small>Validation · Domain logic</small></div>
+            </div>
+            <p>キーは環境変数から参照</p>
+          </div>
+          <div class="architecture-link">
+            <span>SERVER SIDE</span>
+            <div class="link-line" aria-hidden="true"></div>
+            <small>公開版は未接続</small>
+          </div>
+          <div class="architecture-services">
+            <span class="architecture-label">SERVICES / DATA</span>
+            <div class="service-stack">
+              <div><span class="service-icon">✦</span><p><strong>Gemini API</strong><small>衣類分析・相談の想定</small></p></div>
+              <div><span class="service-icon">☁</span><p><strong>Weather API</strong><small>現在天気の想定</small></p></div>
+              <div><span class="service-icon">▤</span><p><strong>CSV / Images</strong><small>試作段階の保存方式</small></p></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tech-row" aria-label="使用技術">
+          <span>HTML / CSS / JS</span>
+          <span>Expo</span>
+          <span>React Native</span>
+          <span>TypeScript</span>
+          <span>Python</span>
+          <span>Flask</span>
+        </div>
+      </section>
+
+      <section class="section constraints-section" id="constraints">
+        <div class="shell constraints-layout">
+          <div>
+            <p class="kicker">04 / CURRENT STATUS</p>
+            <h2>公開範囲と、<br />これからの改善。</h2>
+            <p>動作中のサービスと誤解されないよう、今回確認していない点と試作上の制限を明示します。</p>
+          </div>
+          <div class="constraints-list">
+            <article><span>01</span><div><h3>外部APIは未接続</h3><p>公開ページからAI・天気サービスへの通信は行いません。</p></div></article>
+            <article><span>02</span><div><h3>認証は未実装</h3><p>ログイン、ユーザーごとのデータ分離、権限管理は今後の課題です。</p></div></article>
+            <article><span>03</span><div><h3>保存方式は試作段階</h3><p>参考コードはローカルCSVと画像領域を想定しています。</p></div></article>
+            <article><span>04</span><div><h3>実機・結合確認は対象外</h3><p>今回、依存導入、Expo起動、Flask起動、API結合は実施していません。</p></div></article>
+          </div>
+        </div>
+      </section>
+
+      <section class="closing">
+        <div class="shell closing-inner">
+          <p class="kicker">WEATHER × CLOSET</p>
+          <h2>迷う時間を、<br />選ぶ楽しさへ。</h2>
+          <p>企画の背景、UIの意図、参考コードはGitHubで確認できます。</p>
+          <a class="button button-light" href="https://github.com/yasufuji2218/WeaX-coordination_app">GitHubリポジトリを見る <span aria-hidden="true">↗</span></a>
+        </div>
+      </section>
     </main>
 
-    <footer>Coordinate Insight — Flask / Gemini API / Vanilla JavaScript</footer>
-    <script src="app.js"></script>
-</body>
+    <footer class="footer">
+      <div class="shell footer-inner">
+        <a class="brand footer-brand" href="#top"><span class="brand-mark">W</span><span>WeaX</span></a>
+        <p>静的ポートフォリオ · 外部API通信なし · 表示はサンプル</p>
+        <p>© <span id="year">2026</span> WeaX</p>
+      </div>
+    </footer>
+  </body>
 </html>
