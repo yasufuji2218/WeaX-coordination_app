@@ -9,9 +9,15 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-from fashion_service import GeminiFashionService, ITEM_LABELS
+from fashion_service import FashionServiceError, GeminiFashionService, ITEM_LABELS
 
 SUPPORTED_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
+MIME_EXTENSIONS = {
+    "image/jpeg": ".jpg",
+    "image/png": ".png",
+    "image/webp": ".webp",
+}
+MAX_UPLOAD_BYTES = 10 * 1024 * 1024
 
 
 def parse_args() -> argparse.Namespace:
@@ -42,8 +48,30 @@ def main() -> int:
         print("エラー: JPEG、PNG、WebP形式を指定してください。")
         return 1
 
-    service = GeminiFashionService.from_env()
-    result = service.process(args.image.read_bytes(), generate_images=not args.analysis_only)
+    try:
+        file_size = args.image.stat().st_size
+        if file_size == 0:
+            print("エラー: 画像ファイルが空です。")
+            return 1
+        if file_size > MAX_UPLOAD_BYTES:
+            print("エラー: 画像サイズは10MB以下にしてください。")
+            return 1
+
+        image_bytes = args.image.read_bytes()
+        service = GeminiFashionService.from_env()
+        result = service.process(image_bytes, generate_images=not args.analysis_only)
+    except ValueError:
+        print("エラー: GEMINI_API_KEY が設定されていません。")
+        return 1
+    except FashionServiceError as exc:
+        print(f"エラー: {exc}")
+        return 1
+    except OSError:
+        print("エラー: 画像ファイルを読み込めませんでした。")
+        return 1
+    except Exception:
+        print("エラー: Geminiサービスを初期化できませんでした。")
+        return 1
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
     analysis_path = args.output_dir / "analysis.json"
@@ -54,7 +82,7 @@ def main() -> int:
     print(f"分析結果: {analysis_path}")
 
     for key, image_data in result["generated_images"].items():
-        extension = ".jpg" if image_data["mime_type"] == "image/jpeg" else ".png"
+        extension = MIME_EXTENSIONS.get(image_data["mime_type"], ".png")
         output_path = args.output_dir / f"{key}{extension}"
         output_path.write_bytes(base64.b64decode(image_data["data"]))
         print(f"{ITEM_LABELS[key]}: {output_path}")

@@ -67,7 +67,7 @@
             <div class="status-panel" aria-live="polite">
                 <div class="status-head">
                     <h2>処理状況</h2>
-                    <span class="status-dot" id="statusDot"></span>
+                    <span class="status-dot" id="statusDot" aria-hidden="true"></span>
                 </div>
                 <p id="statusText">画像を選択してください。</p>
                 <div class="progress" id="progress" hidden><span></span></div>
@@ -99,7 +99,7 @@
     </main>
 
     <footer>
-        アップロード画像は処理時にのみ使用し、アプリ側では保存しません。
+        アップロード画像は分析のためGemini APIへ送信されます。アプリ側では永続保存しません。
     </footer>
 
     <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>

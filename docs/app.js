@@ -5,6 +5,7 @@ const previewImage = document.getElementById("previewImage");
 const demoButton = document.getElementById("demoButton");
 const status = document.getElementById("status");
 const resultGrid = document.getElementById("resultGrid");
+let previewUrl = null;
 
 const sample = [
     ["上半身", "チャコールグレーのオーバーサイズジャケット。落ち着いた質感で、白いインナーとレイヤード。"],
@@ -17,13 +18,20 @@ const sample = [
 fileInput.addEventListener("change", () => {
     const file = fileInput.files[0];
     if (!file) return;
-    previewImage.src = URL.createObjectURL(file);
+    if (!file.type.startsWith("image/")) {
+        status.textContent = "IMAGE REQUIRED";
+        fileInput.value = "";
+        return;
+    }
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    previewUrl = URL.createObjectURL(file);
+    previewImage.src = previewUrl;
     preview.hidden = false;
     dropZone.hidden = true;
 });
 
 demoButton.addEventListener("click", () => {
-    status.textContent = "ANALYZING";
+    status.textContent = "LOADING SAMPLE";
     resultGrid.innerHTML = '<p class="empty-state">サンプル結果を構成しています...</p>';
     window.setTimeout(() => {
         resultGrid.replaceChildren();
@@ -37,6 +45,6 @@ demoButton.addEventListener("click", () => {
             item.append(heading, paragraph);
             resultGrid.appendChild(item);
         });
-        status.textContent = "COMPLETE";
+        status.textContent = "SAMPLE READY";
     }, 550);
 });

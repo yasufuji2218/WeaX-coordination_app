@@ -20,6 +20,7 @@ h1, h2 { font-family: Georgia, "Yu Mincho", serif; line-height: 1.12; }
 h1 { max-width: 760px; margin: 14px 0 24px; font-size: clamp(3rem, 7vw, 6.2rem); }
 h2 { margin: 8px 0 18px; font-size: clamp(2rem, 4vw, 3.5rem); }
 .lead, .section-copy p { max-width: 700px; color: var(--muted); }
+.demo-disclaimer { max-width: 700px; padding: 12px 16px; border-left: 4px solid var(--wine); background: rgba(255,255,255,.55); font-weight: 700; }
 .actions { display: flex; gap: 12px; margin-top: 32px; }
 .primary, .secondary { padding: 12px 22px; border-radius: 999px; font-weight: 700; }
 .primary { background: var(--ink); color: white; }

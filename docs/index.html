@@ -22,12 +22,15 @@
                     画像内の服装を上半身、下半身、靴、アクセサリー、バッグに分解し、
                     色・素材・形状・スタイルを構造化して表示するWebアプリです。
                 </p>
+                <p class="demo-disclaimer">
+                    このGitHub Pages版は紹介用の静的デモです。AI分析は行わず、結果には固定サンプルを表示します。
+                </p>
                 <div class="actions">
                     <a class="primary" href="#demo">デモを見る</a>
                     <a class="secondary" href="#architecture">構成を見る</a>
                 </div>
             </div>
-            <div class="hero-visual" aria-label="ファッション分析の概念図">
+            <div class="hero-visual" role="img" aria-label="ファッション分析の概念図">
                 <span class="scan-line"></span>
                 <div class="silhouette">
                     <div class="head"></div>
@@ -46,7 +49,7 @@
                 <h2>画面操作デモ</h2>
                 <p>
                     画像はブラウザ内でプレビューされるだけで、外部へ送信されません。
-                    「サンプル分析を表示」を押すと、実動版の結果画面を再現します。
+                    「固定サンプルを表示」を押すと、実動版の結果画面を固定データで再現します。
                 </p>
             </div>
 
@@ -61,13 +64,13 @@
                     <div class="preview" id="preview" hidden>
                         <img id="previewImage" alt="選択した画像">
                     </div>
-                    <button id="demoButton" type="button">サンプル分析を表示</button>
-                    <p class="demo-note">このページではGemini APIを呼び出しません。</p>
+                    <button id="demoButton" type="button">固定サンプルを表示</button>
+                    <p class="demo-note">AI分析ではありません。このページではGemini APIを呼び出しません。</p>
                 </div>
 
                 <div class="result-card">
                     <div class="result-head">
-                        <strong>Analysis Result</strong>
+                        <strong>Sample Result（固定データ）</strong>
                         <span id="status">READY</span>
                     </div>
                     <div class="result-grid" id="resultGrid">
@@ -78,9 +81,9 @@
         </section>
 
         <section class="features">
-            <article><span>01</span><h3>画像理解</h3><p>マルチモーダルモデルで服装の特徴を読み取ります。</p></article>
-            <article><span>02</span><h3>構造化出力</h3><p>5カテゴリへ分け、JSONとして扱える形式で返します。</p></article>
-            <article><span>03</span><h3>画像生成</h3><p>抽出した特徴から商品写真風のアイテム画像を生成します。</p></article>
+            <article><span>01</span><h3>画像理解</h3><p>Flask実動版では、マルチモーダルモデルで服装の特徴を読み取ります。</p></article>
+            <article><span>02</span><h3>構造化出力</h3><p>Flask実動版では、5カテゴリへ分けてJSON形式で返します。</p></article>
+            <article><span>03</span><h3>画像生成</h3><p>Flask実動版では、任意で商品写真風のアイテム画像を生成します。</p></article>
         </section>
 
         <section class="architecture" id="architecture">
@@ -100,7 +103,7 @@
         </section>
     </main>
 
-    <footer>Coordinate Insight — Flask / Gemini API / Vanilla JavaScript</footer>
+    <footer>Coordinate Insight — GitHub Pagesでは固定サンプルのみ表示</footer>
     <script src="app.js"></script>
 </body>
 </html>

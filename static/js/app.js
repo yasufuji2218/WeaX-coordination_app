@@ -15,6 +15,9 @@ const jsonToggle = document.getElementById("jsonToggle");
 const generatedSection = document.getElementById("generatedSection");
 const generatedGrid = document.getElementById("generatedGrid");
 const generationErrors = document.getElementById("generationErrors");
+const maxUploadBytes = 10 * 1024 * 1024;
+const allowedImageTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
+let previewUrl = null;
 
 const itemLabels = {
     upper_body_clothing: "上半身の衣類",
@@ -32,10 +35,25 @@ function setStatus(message, state = "idle") {
 
 function setSelectedFile(file) {
     if (!file) return;
+    if (!allowedImageTypes.has(file.type)) {
+        setStatus("JPEG、PNG、WebP形式の画像を選択してください。", "error");
+        return;
+    }
+    if (file.size === 0) {
+        setStatus("画像ファイルが空です。", "error");
+        return;
+    }
+    if (file.size > maxUploadBytes) {
+        setStatus("画像サイズは10MB以下にしてください。", "error");
+        return;
+    }
+
     const dataTransfer = new DataTransfer();
     dataTransfer.items.add(file);
     fileInput.files = dataTransfer.files;
-    imagePreview.src = URL.createObjectURL(file);
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    previewUrl = URL.createObjectURL(file);
+    imagePreview.src = previewUrl;
     previewWrap.hidden = false;
     dropZone.hidden = true;
     setStatus("画像を確認し、分析を開始してください。");
@@ -44,6 +62,8 @@ function setSelectedFile(file) {
 fileInput.addEventListener("change", () => setSelectedFile(fileInput.files[0]));
 clearButton.addEventListener("click", () => {
     fileInput.value = "";
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    previewUrl = null;
     imagePreview.removeAttribute("src");
     previewWrap.hidden = true;
     dropZone.hidden = false;
@@ -124,7 +144,7 @@ analyzeButton.addEventListener("click", async () => {
 
     try {
         const response = await fetch("/process_image", { method: "POST", body: formData });
-        const data = await response.json();
+        const data = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(data.error || "処理に失敗しました。");
 
         renderDetails(data.extracted_details);

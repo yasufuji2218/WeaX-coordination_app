@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 import base64
+import binascii
 import io
 import json
 import os
 from dataclasses import dataclass
-from typing import Final
+from typing import Any, Final
 
 from google import genai
 from PIL import Image, UnidentifiedImageError
@@ -19,6 +20,13 @@ ITEM_KEYS: Final[tuple[str, ...]] = (
     "accessories",
     "bags",
 )
+SUPPORTED_IMAGE_FORMATS: Final[set[str]] = {"JPEG", "PNG", "WEBP"}
+IMAGE_MIME_TYPES: Final[dict[str, str]] = {
+    "JPEG": "image/jpeg",
+    "PNG": "image/png",
+    "WEBP": "image/webp",
+}
+MAX_IMAGE_PIXELS: Final[int] = 20_000_000
 
 ITEM_LABELS: Final[dict[str, str]] = {
     "upper_body_clothing": "上半身の衣類",
@@ -59,6 +67,10 @@ class FashionServiceError(RuntimeError):
     """Gemini API処理に失敗した場合の例外。"""
 
 
+class ImageValidationError(FashionServiceError):
+    """利用者が指定した画像を安全に処理できない場合の例外。"""
+
+
 @dataclass(frozen=True)
 class GeneratedImage:
     """フロントエンドへ返す生成画像。"""
@@ -78,11 +90,16 @@ class GeminiFashionService:
         api_key: str,
         vision_model: str = "gemini-2.5-flash",
         image_model: str = "gemini-3.1-flash-image",
+        *,
+        client: Any | None = None,
     ) -> None:
-        if not api_key:
+        normalized_api_key = api_key.strip()
+        if not normalized_api_key or normalized_api_key.lower() == "your_api_key_here":
             raise ValueError("GEMINI_API_KEY が設定されていません。")
 
-        self.client = genai.Client(api_key=api_key)
+        self.client = (
+            client if client is not None else genai.Client(api_key=normalized_api_key)
+        )
         self.vision_model = vision_model
         self.image_model = image_model
 
@@ -97,20 +114,30 @@ class GeminiFashionService:
     @staticmethod
     def _load_image(image_bytes: bytes) -> Image.Image:
         if not image_bytes:
-            raise FashionServiceError("画像データが空です。")
+            raise ImageValidationError("画像データが空です。")
 
         try:
-            image = Image.open(io.BytesIO(image_bytes))
-            image.verify()
-            image = Image.open(io.BytesIO(image_bytes))
-            image.load()
-            if image.width * image.height > 20_000_000:
-                raise FashionServiceError("画像の解像度が大きすぎます。2000万画素以下にしてください。")
-            return image.convert("RGB")
-        except FashionServiceError:
+            with Image.open(io.BytesIO(image_bytes)) as image:
+                if image.format not in SUPPORTED_IMAGE_FORMATS:
+                    raise ImageValidationError("JPEG、PNG、WebP形式の画像を選択してください。")
+                image.verify()
+
+            with Image.open(io.BytesIO(image_bytes)) as image:
+                image.load()
+                if image.width * image.height > MAX_IMAGE_PIXELS:
+                    raise ImageValidationError(
+                        "画像の解像度が大きすぎます。2000万画素以下にしてください。"
+                    )
+                return image.convert("RGB")
+        except ImageValidationError:
             raise
-        except (UnidentifiedImageError, OSError, Image.DecompressionBombError) as exc:
-            raise FashionServiceError("対応していない、または壊れた画像です。") from exc
+        except (
+            UnidentifiedImageError,
+            OSError,
+            ValueError,
+            Image.DecompressionBombError,
+        ) as exc:
+            raise ImageValidationError("対応していない、または壊れた画像です。") from exc
 
     def extract_item_details(self, image_bytes: bytes) -> dict[str, str]:
         image = self._load_image(image_bytes)
@@ -120,12 +147,8 @@ class GeminiFashionService:
                 model=self.vision_model,
                 contents=[VISION_PROMPT, image],
                 config={
-                    "response_format": {
-                        "text": {
-                            "mime_type": "application/json",
-                            "schema": ITEM_DETAILS_SCHEMA,
-                        }
-                    }
+                    "response_mime_type": "application/json",
+                    "response_json_schema": ITEM_DETAILS_SCHEMA,
                 },
             )
             raw_text = response.text or ""
@@ -135,13 +158,20 @@ class GeminiFashionService:
         except Exception as exc:
             raise FashionServiceError("画像分析APIの呼び出しに失敗しました。") from exc
 
+        if not isinstance(parsed, dict):
+            raise FashionServiceError("画像分析APIから不正な形式の応答を受け取りました。")
+
         details: dict[str, str] = {}
         for key in ITEM_KEYS:
             value = parsed.get(key, "なし")
             details[key] = value.strip() if isinstance(value, str) and value.strip() else "なし"
         return details
 
-    def generate_item_image(self, category: str, description: str) -> GeneratedImage | None:
+    def generate_item_image(
+        self,
+        category: str,
+        description: str,
+    ) -> GeneratedImage | None:
         if not description or description.strip() == "なし":
             return None
 
@@ -155,22 +185,43 @@ class GeminiFashionService:
         except Exception as exc:
             raise FashionServiceError(f"{category}の画像生成API呼び出しに失敗しました。") from exc
 
-        for part in response.parts or []:
-            inline_data = getattr(part, "inline_data", None)
-            if inline_data is None or inline_data.data is None:
+        try:
+            parts = response.parts or []
+        except Exception as exc:
+            raise FashionServiceError(f"{category}の画像生成API応答が不正です。") from exc
+
+        for part in parts:
+            try:
+                inline_data = getattr(part, "inline_data", None)
+                data = getattr(inline_data, "data", None)
+            except Exception as exc:
+                raise FashionServiceError(f"{category}の画像生成API応答が不正です。") from exc
+
+            if data is None:
                 continue
 
-            data = inline_data.data
             if isinstance(data, str):
                 try:
-                    image_bytes = base64.b64decode(data)
-                except ValueError as exc:
+                    image_bytes = base64.b64decode(data, validate=True)
+                except (binascii.Error, ValueError) as exc:
                     raise FashionServiceError("生成画像のデコードに失敗しました。") from exc
             else:
-                image_bytes = bytes(data)
+                try:
+                    image_bytes = bytes(data)
+                except (TypeError, ValueError) as exc:
+                    raise FashionServiceError("生成画像のデコードに失敗しました。") from exc
+
+            try:
+                self._load_image(image_bytes)
+                with Image.open(io.BytesIO(image_bytes)) as generated_image:
+                    generated_format = generated_image.format
+            except ImageValidationError as exc:
+                raise FashionServiceError("生成画像データが不正です。") from exc
+
+            mime_type = IMAGE_MIME_TYPES.get(generated_format, "image/png")
 
             return GeneratedImage(
-                mime_type=inline_data.mime_type or "image/png",
+                mime_type=mime_type,
                 base64_data=base64.b64encode(image_bytes).decode("ascii"),
             )
 
