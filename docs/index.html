@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Coordinate InsightのGitHub Pages向け紹介デモ">
+    <title>Coordinate Insight | Demo</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <a class="brand" href="#top">Coordinate Insight</a>
+        <span class="demo-badge">STATIC DEMO</span>
+    </header>
+
+    <main id="top">
+        <section class="hero">
+            <div>
+                <p class="eyebrow">AI-POWERED FASHION ANALYSIS</p>
+                <h1>写真を、コーディネートのデータへ。</h1>
+                <p class="lead">
+                    画像内の服装を上半身、下半身、靴、アクセサリー、バッグに分解し、
+                    色・素材・形状・スタイルを構造化して表示するWebアプリです。
+                </p>
+                <div class="actions">
+                    <a class="primary" href="#demo">デモを見る</a>
+                    <a class="secondary" href="#architecture">構成を見る</a>
+                </div>
+            </div>
+            <div class="hero-visual" aria-label="ファッション分析の概念図">
+                <span class="scan-line"></span>
+                <div class="silhouette">
+                    <div class="head"></div>
+                    <div class="body-shape"></div>
+                    <div class="legs"></div>
+                </div>
+                <span class="tag tag-one">TOP</span>
+                <span class="tag tag-two">BOTTOM</span>
+                <span class="tag tag-three">SHOES</span>
+            </div>
+        </section>
+
+        <section class="demo" id="demo">
+            <div class="section-copy">
+                <p class="eyebrow">INTERACTIVE PREVIEW</p>
+                <h2>画面操作デモ</h2>
+                <p>
+                    画像はブラウザ内でプレビューされるだけで、外部へ送信されません。
+                    「サンプル分析を表示」を押すと、実動版の結果画面を再現します。
+                </p>
+            </div>
+
+            <div class="app-shell">
+                <div class="upload-card">
+                    <label class="drop-zone" for="demoFile" id="dropZone">
+                        <input id="demoFile" type="file" accept="image/*">
+                        <span class="plus">＋</span>
+                        <strong>画像を選択</strong>
+                        <small>端末内だけでプレビューします</small>
+                    </label>
+                    <div class="preview" id="preview" hidden>
+                        <img id="previewImage" alt="選択した画像">
+                    </div>
+                    <button id="demoButton" type="button">サンプル分析を表示</button>
+                    <p class="demo-note">このページではGemini APIを呼び出しません。</p>
+                </div>
+
+                <div class="result-card">
+                    <div class="result-head">
+                        <strong>Analysis Result</strong>
+                        <span id="status">READY</span>
+                    </div>
+                    <div class="result-grid" id="resultGrid">
+                        <p class="empty-state">分析結果がここに表示されます。</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="features">
+            <article><span>01</span><h3>画像理解</h3><p>マルチモーダルモデルで服装の特徴を読み取ります。</p></article>
+            <article><span>02</span><h3>構造化出力</h3><p>5カテゴリへ分け、JSONとして扱える形式で返します。</p></article>
+            <article><span>03</span><h3>画像生成</h3><p>抽出した特徴から商品写真風のアイテム画像を生成します。</p></article>
+        </section>
+
+        <section class="architecture" id="architecture">
+            <div class="section-copy">
+                <p class="eyebrow">ARCHITECTURE</p>
+                <h2>実動版の処理フロー</h2>
+            </div>
+            <div class="flow">
+                <div><b>1</b><strong>Browser</strong><span>画像アップロード</span></div>
+                <i>→</i>
+                <div><b>2</b><strong>Flask</strong><span>形式・サイズ検証</span></div>
+                <i>→</i>
+                <div><b>3</b><strong>Gemini</strong><span>分析・画像生成</span></div>
+                <i>→</i>
+                <div><b>4</b><strong>UI</strong><span>結果をカード表示</span></div>
+            </div>
+        </section>
+    </main>
+
+    <footer>Coordinate Insight — Flask / Gemini API / Vanilla JavaScript</footer>
+    <script src="app.js"></script>
+</body>
+</html>
