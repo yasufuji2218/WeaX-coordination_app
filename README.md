@@ -1,272 +1,155 @@
-# WeaX — Weather × Closet × DX
+# WeaX — 天気と手持ち服から考えるコーディネート提案
 
-WeaX は、現在地の天気と手持ちの服を組み合わせて、着用シーンに合う
-コーディネートを提案するポートフォリオ用デモです。
+WeaX は、その日の天気・着用シーン・手持ちの服を組み合わせて、服選びを支援することを目指したアプリケーション試作です。
 
-フロントエンドは Expo Router / React Native / TypeScript、バックエンドは
-Flask で構成しています。Gemini と OpenWeather の秘密鍵はバックエンドだけが
-参照し、モバイルアプリには含めません。
+このリポジトリは、採用担当者やエンジニアの方に企画意図、画面設計、技術構成を見ていただくためのポートフォリオとして整理しています。公開版は HTML・CSS・JavaScript だけで構成した静的デモです。実際のAI分析や天気取得は行いません。
 
-> このリポジトリはデモです。認証・課金・永続データベースは実装していません。
-> ユーザー画面の情報は明示したサンプルであり、実在の人物情報ではありません。
+> **公開範囲について**
+>
+> GitHub Pages で閲覧できるのは固定サンプルデータを使った静的デモです。Gemini API や OpenWeatherMap API への実通信はありません。`prototype/` は設計意図を確認するための参考コードであり、今回の整理後に依存関係の導入や実機起動は確認していません。
+
+## 開発背景
+
+毎朝の服選びでは、気温だけでなく、天気、外出目的、手持ちの服、その服がどの程度の気温に向くかを同時に考える必要があります。一方、クローゼットの中身は本人しか把握しておらず、一般的な天気アプリだけでは「自分が持っている服」まで踏み込んだ提案ができません。
+
+WeaX は、衣類の撮影・特徴整理・クローゼット登録・コーディネート提案をひと続きの体験にすることで、この判断負荷を減らせないか検討した試作です。
+
+## 解決したい課題
+
+- 天気予報を見たあと、具体的に何を着るかを改めて考える必要がある
+- 手持ちの服が増えると、組み合わせや着用機会を把握しにくい
+- 気温、天候、シーンに合う服を横断的に探しにくい
+- 衣類登録の入力項目が多いと、クローゼット管理が続きにくい
 
 ## 主な機能
 
-- 現在地の緯度・経度をバックエンドへ渡し、OpenWeather の現在天気を表示
-- カメラで撮影した服を Gemini で分類
-- 分析結果を実行時 CSV とアップロード領域へ登録
-- シーンと気温に合うトップス・ボトムスをクローゼットから提案
-- 衣類分析とコーディネート提案の両画面からスタイリング相談
-- API キーが未設定でもサーバーが起動し、該当機能だけが説明付きで停止
+| 機能 | 試作で想定した体験 | 公開デモでの表現 |
+| --- | --- | --- |
+| 天気表示 | 現在地から気温と天候を取得 | 固定のサンプル天気 |
+| 衣類撮影 | カメラで服を撮影して登録 | 3ステップの画面イメージ |
+| 衣類分析 | 種類、色、適温、シーンをAIで整理 | 固定の分析結果 |
+| クローゼット | 登録済みの服を一覧化 | サンプルカードの絞り込み |
+| コーデ提案 | 天気とシーンに合う上下を選択 | 固定の提案例 |
+| スタイリング相談 | 分析・提案結果をもとに質問 | 会話例のみ |
 
-## 画面の流れ
+## システム構成
 
-1. 「デモをはじめる」からホームへ移動
-2. 位置情報を許可して現在の天気を表示
-3. カメラで服を撮影し、バックエンドで画像を検証・分析
-4. 分析結果を確認（分析完了時にクローゼットへ登録）
-5. トップスとボトムスを登録後、シーンを選んでコーディネートを提案
-6. 分析結果または提案画面からチャットで相談
+本来の試作は Expo / React Native のモバイルフロントエンドと Flask API の分離構成です。APIキーはバックエンドの環境変数から参照する設計とし、Expo 側には保持しません。
 
-## 構成
+```text
+Expo / React Native
+  ├─ Camera / Location
+  ├─ Expo Router
+  └─ EXPO_PUBLIC_API_BASE_URL
+             │
+             │ JSON / multipart
+             ▼
+Flask API
+  ├─ 画像検証・衣類情報の整理
+  ├─ Gemini 連携想定（公開版では未接続）
+  ├─ OpenWeatherMap 連携想定（公開版では未接続）
+  └─ CSV / アップロード領域（試作段階）
+```
+
+GitHub Pages の `docs/` は上記システムから独立しています。ブラウザ内の固定サンプルだけで表示され、外部APIを呼びません。
+
+## 使用技術
+
+- 公開ポートフォリオ: HTML5、CSS3、Vanilla JavaScript
+- フロントエンド試作: Expo、React Native、Expo Router、TypeScript
+- バックエンド試作: Python、Flask、Pillow
+- 外部サービス連携の想定: Gemini API、OpenWeatherMap API
+- データ保存の試作: CSV、ローカル画像領域
+
+## ディレクトリ構成
 
 ```text
 .
-├── frontend/                 # Expo Router / React Native / TypeScript
-│   ├── app/                  # ファイルベースルーティング
-│   ├── components/
-│   ├── constants/
-│   ├── src/config/api.ts     # API ベース URL の唯一の定義
-│   └── src/services/api.ts
-├── backend/                  # Flask API（単一プロセス・単一ポート）
-│   ├── app.py
-│   ├── services/
-│   ├── data/                 # 実行時 CSV（Git 管理外）
-│   ├── static/uploads/       # 実行時画像（Git 管理外）
-│   └── tests/
-├── docs/                     # GitHub Pages 用の静的な紹介ページ
-├── scripts/                  # 初回セットアップを含む起動スクリプト
-├── start-web.cmd             # Windows のワンクリック起動
-├── package.json              # リポジトリ直下の起動入口
-├── .github/workflows/ci.yml
-└── render.yaml
+├─ docs/                       # GitHub Pages 用の静的ポートフォリオ
+│  ├─ index.html
+│  ├─ styles.css
+│  └─ app.js
+├─ prototype/
+│  ├─ frontend/                # Expo / React Native の参考コード
+│  ├─ backend/                 # Flask の参考コード
+│  └─ README.md                # 参考コードの扱いと構成
+├─ _import/                    # 原本ZIP・調査用（Git管理外）
+├─ .gitignore
+└─ README.md
 ```
 
-## 最短で起動する
+## 静的デモの確認方法
 
-### Windows
+### GitHub Pages
 
-リポジトリ直下の `start-web.cmd` をダブルクリックします。
+リポジトリの Settings → Pages で、対象ブランチの `/docs` を公開元に設定すると閲覧できます。公開URLはリポジトリの Pages 設定に表示されます。
+
+### ローカル
+
+依存関係の導入は不要です。`docs/index.html` をブラウザで直接開いてください。
 
 ```text
-start-web.cmd
+docs/index.html
 ```
 
-Node.js / npm がPCにない場合は、初回だけ公式の Node.js 22 LTS
-ポータブル版を `.tools/` へダウンロードし、公式SHA-256チェックサムを確認します。
-続けて依存関係と `frontend/.env` を自動準備し、ブラウザ版を起動します。
-管理者権限やシステム全体へのNode.jsインストールは不要です。
+CSS と JavaScript は `./styles.css`、`./app.js` の相対パスで参照しています。サーバー、位置情報、カメラ、APIキーは不要です。
 
-2回目以降はダウンロードと依存関係のインストールを省略します。
+## プロトタイプコード
 
-### Node.js が導入済みの環境
+本来の Expo / React Native と Flask の構成意図は `prototype/frontend/` と `prototype/backend/` に残しています。原本ZIPに含まれていた依存ディレクトリ、キャッシュ、実行時データ、重複ファイル、固定IP、直接記載されたAPIキーは取り込んでいません。
 
-リポジトリ直下で次の1コマンドを実行します。
-
-```bash
-npm start
-```
-
-初回は `frontend/node_modules` と `frontend/.env` を自動準備します。
-Web UI の確認だけならバックエンドやAPIキーがなくても起動できます。
-天気・衣類分析・チャットを実行する場合は、後述のバックエンドも起動します。
-
-## 必要環境
-
-- Windowsワンクリック起動: PowerShell 5.1以上
-- 手動起動: Node.js 20.19以上とnpm 10以上
-- Python 3.12
-- Expo Go または Android / iOS エミュレーター
-- Gemini API キー（衣類分析・チャットを使う場合）
-- OpenWeather API キー（天気を使う場合）
-
-## セットアップ
-
-### 1. バックエンド
-
-```bash
-cd backend
-python -m venv .venv
-```
-
-macOS / Linux:
-
-```bash
-source .venv/bin/activate
-```
-
-Windows PowerShell:
-
-```powershell
-.\.venv\Scripts\Activate.ps1
-```
-
-依存関係と環境変数を準備します。
-
-```bash
-python -m pip install -r requirements.txt
-cp .env.example .env
-```
-
-Windows PowerShell では `Copy-Item .env.example .env` を使用してください。
-
-`backend/.env`:
+参考コード内では次の環境変数名だけを使用します。
 
 ```dotenv
-GEMINI_API_KEY=your_key
-GEMINI_MODEL=gemini-2.5-flash
-OPENWEATHER_API_KEY=your_key
-PORT=5000
+EXPO_PUBLIC_API_BASE_URL=
+GEMINI_API_KEY=
+OPENWEATHER_API_KEY=
 ```
 
-起動:
+実際の値を含む `.env` は Git 管理対象外です。公開版ではこれらの環境変数も外部サービスも使用しません。
 
-```bash
-python app.py
-```
+## セキュリティと公開方針
 
-確認:
+- APIキーの実値は追跡対象に含めない
+- Expo 側に秘密情報を置かない
+- 固定の個人用IPアドレスや絶対パスを残さない
+- `_import/`、ZIP、依存ディレクトリ、仮想環境、実行時CSV、アップロード画像を追跡しない
+- 静的デモから外部APIへ通信しない
+- 画面内の人物名、衣類、天気、分析結果はすべて架空のサンプルとする
 
-```bash
-curl http://127.0.0.1:5000/health
-```
+## 現在の制限事項
 
-### 2. フロントエンド
+- 認証機能は未実装です
+- ユーザーごとのデータ分離は未実装です
+- データ保存はローカルCSVと画像領域を想定した試作段階です
+- 公開デモではカメラ、位置情報、AI分析、天気取得を実行しません
+- 公開デモの提案結果は固定であり、入力内容に応じた推論は行いません
+- アクセシビリティ、端末差、通信失敗時の体験は追加検証が必要です
+- プロトタイプコードは、本ポートフォリオ整理後の依存関係導入・Expo実機起動・API結合を確認していません
 
-通常はリポジトリ直下で以下を実行するだけです。
+## 今後の改善案
 
-```bash
-npm start
-```
+1. 認証とユーザー単位のデータ分離
+2. オブジェクトストレージとデータベースへの移行
+3. 衣類の編集、削除、重複判定
+4. 週間予報や予定表を含めた提案
+5. AI出力の評価指標、再試行、監査ログの設計
+6. 同意、保存期間、削除手続きなど画像データの運用設計
+7. Expo 実機、Web、Flask API を含む結合テスト
 
-このコマンドは依存関係と `frontend/.env` がなければ自動作成し、
-オフラインモードの Expo Web を起動します。
+## 今回実施していない確認
 
-Expo Goで実機確認する場合は、`frontend/.env` のURLをPCのLANアドレスへ
-変更してから次のコマンドを使います。
+今回の目的は安全なポートフォリオ公開のため、次は実施していません。
 
-```dotenv
-EXPO_PUBLIC_API_BASE_URL=http://192.168.1.10:5000
-```
+- `npm install` / `npm ci`
+- `pip install`
+- Expo の起動、実機・エミュレーター確認
+- Flask サーバーの起動
+- Gemini API への実通信
+- OpenWeatherMap API への実通信
+- フロントエンドとバックエンドの結合確認
+- `docs/index.html` のブラウザでの目視確認（検証環境のローカルファイルURL制限のため）
 
-```bash
-npm run start:mobile
-```
+## Repository
 
-- 実機: PC と同じ LAN に接続し、PC の LAN アドレスを指定
-- Android Emulator: 環境に応じてホストへ到達できるアドレスを指定
-- Web: 既定値 `http://127.0.0.1:5000` を利用
-
-## API
-
-| Method | Path | 用途 |
-| --- | --- | --- |
-| GET | `/health` | サーバーと任意機能の設定状態 |
-| POST | `/api/analyze` | multipart 画像、または登録済み `filename` の分析結果 |
-| GET | `/api/images` | 登録済み衣類一覧 |
-| GET | `/api/images/<filename>` | 検証済み画像の取得 |
-| POST | `/api/coordinate/suggest` | `scene` と任意の `temperature` から上下を提案 |
-| GET | `/api/weather?lat=...&lon=...` | 現在地の天気 |
-| POST | `/api/chat` | 分析・提案コンテキストでスタイリング相談 |
-
-### 分析
-
-```bash
-curl -X POST http://127.0.0.1:5000/api/analyze \
-  -F "image=@shirt.jpg"
-```
-
-### コーディネート提案
-
-```bash
-curl -X POST http://127.0.0.1:5000/api/coordinate/suggest \
-  -H "Content-Type: application/json" \
-  -d '{"scene":"カジュアル","temperature":22}'
-```
-
-## テストと静的チェック
-
-バックエンド:
-
-```bash
-cd backend
-pytest -q
-```
-
-テストでは Gemini / OpenWeather への実通信を行いません。
-
-フロントエンド:
-
-```bash
-cd frontend
-npm test
-npm run lint
-```
-
-`npm test` は TypeScript の型チェックを実行します。GitHub Actions では
-バックエンドとフロントエンドを別ジョブで検証します。
-
-## セキュリティとデータの扱い
-
-- API キーは `backend/.env` またはデプロイ先の秘密環境変数だけに設定
-- フロントエンドが参照する公開環境変数は API ベース URL のみ
-- JPEG / PNG / WebP だけを Pillow で実体検証
-- 画像は 8 MB を上限とし、空ファイルを拒否
-- 元ファイル名を保存せず、UUID ベースの名前に変換
-- 画像取得時は許可形式と安全なファイル名を再検証し、パストラバーサルを拒否
-- 内部例外の詳細を API レスポンスへ出さない
-- `backend/data/*.csv`、`backend/static/uploads/*`、`.env`、`_import/` は
-  Git 管理外
-
-CSV とローカルアップロードはデモ向けです。複数インスタンスでの運用、
-永続性、ユーザー分離が必要な場合は、オブジェクトストレージとデータベースへ
-置き換えてください。
-
-## Render
-
-ルートの `render.yaml` は `backend/` を Root Directory とし、
-次のコマンドで Flask を起動します。
-
-```text
-gunicorn app:app
-```
-
-Render の Environment に以下を登録してください。秘密値は
-`render.yaml` に書きません。
-
-- `GEMINI_API_KEY`
-- `OPENWEATHER_API_KEY`
-- 必要に応じて `GEMINI_MODEL`（既定値: `gemini-2.5-flash`）
-
-デプロイ後、フロントエンドの `EXPO_PUBLIC_API_BASE_URL` を Render の
-HTTPS URL に変更して Expo アプリを再ビルドします。
-
-> Render の一時ファイルシステムでは CSV と画像が再デプロイ等で失われます。
-> 現構成はポートフォリオデモ向けです。
-
-## GitHub Pages
-
-`docs/` はアプリ本体ではなく、構成と機能を説明する静的な紹介ページです。
-GitHub Pages の Source を `main` ブランチの `/docs` に設定すると公開できます。
-
-## 制約
-
-- 本物のログイン機能はありません
-- AI 分析には Gemini の利用枠・応答品質の影響があります
-- 天気取得には位置情報の許可と OpenWeather の設定が必要です
-- コーディネート提案には、条件に合うトップスとボトムスの登録が必要です
-- ローカル CSV / 画像は単一インスタンスのデモ用途です
-
-## ライセンス
-
-公開前に、利用目的に合うライセンスをリポジトリへ追加してください。
+[yasufuji2218/WeaX-coordination_app](https://github.com/yasufuji2218/WeaX-coordination_app)
